@@ -2,10 +2,14 @@ name: PFL protocols -> Azerbaijan Premier League
 
 on:
   push:
-    paths: ["protocols/**", "pfl_protocols.txt", "sync_pfl.py", "pfl_discover.py"]
+    paths: ["sync_pfl.py"]
   schedule:
     - cron: "0 20 * * *"      # every day at 00:00 Baku time
   workflow_dispatch:
+    inputs:
+      season:
+        description: "Older season, e.g. 2025-2026 (leave empty for the current one)"
+        default: ""
 
 concurrency: pfl-sync
 permissions:
@@ -20,13 +24,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "psycopg[binary]>=3.2" "pdfplumber>=0.11" "playwright>=1.45"
-      - run: playwright install --with-deps chromium
-      - name: Read protocols and load
+      - run: pip install "psycopg[binary]>=3.2" "pdfplumber>=0.11"
+      - name: Read pfl.az and load
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: python sync_pfl.py --discover
-      - name: Keep what the browser saw
+          SEASON: ${{ inputs.season || '' }}
+        run: |
+          if [ -n "$SEASON" ]; then python sync_pfl.py --season "$SEASON"; else python sync_pfl.py; fi
+      - name: Keep protocols that could not be read
         if: always()
         uses: actions/upload-artifact@v4
         with:

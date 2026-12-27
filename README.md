@@ -102,9 +102,7 @@ Credit + licence are stored in `match_photos` and **must be shown** on the poste
 Most matches have no free photo: keep a fallback poster (stadium photo + your own graphics). Team crests/logos are trademarks: check your rights separately.
 
 ## Azerbaijan Premier League (`sync_pfl.py`)
-ESPN does not carry it, so results come from PFL match protocols (PDF), found on https://pfl.az/t%C9%99qvim.
-The "PFL protocols" workflow runs daily: `pfl_discover.py` opens the calendar in a headless browser, finds the protocol PDFs and loads them.
-`protocols/` and `pfl_protocols.txt` are only a manual fallback. If nothing is found, download the `pfl-debug` artifact of that run to see what the page sent.
-Check locally with `python sync_pfl.py --dry-run`. Only finished matches: upcoming games are not in the protocols.
-`aze.1` was removed from `leagues.json` so the ESPN sync can never overwrite league 301.
-
+ESPN does not carry it, so it comes from pfl.az: fixtures from the data API behind the calendar page, goals / cards / attendance from the
+protocol PDFs. The "PFL protocols" workflow runs daily at 00:00 Baku. `--season 2025-2026` loads an older season, `--dry-run` touches no database.
+Protocols that cannot be read are listed in the run's `pfl-debug` download; those matches still load with their score.
+`aze.1` is not in `leagues.json`, so the ESPN sync never overwrites league 301.
