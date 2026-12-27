@@ -1,0 +1,35 @@
+name: PFL protocols -> Azerbaijan Premier League
+
+on:
+  push:
+    paths: ["protocols/**", "pfl_protocols.txt", "sync_pfl.py", "pfl_discover.py"]
+  schedule:
+    - cron: "0 20 * * *"      # every day at 00:00 Baku time
+  workflow_dispatch:
+
+concurrency: pfl-sync
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]>=3.2" "pdfplumber>=0.11" "playwright>=1.45"
+      - run: playwright install --with-deps chromium
+      - name: Read protocols and load
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python sync_pfl.py --discover
+      - name: Keep what the browser saw
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pfl-debug
+          path: pfl_debug/
+          if-no-files-found: ignore

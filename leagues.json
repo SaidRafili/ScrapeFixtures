@@ -1,5 +1,4 @@
 [
-  {"espn": "aze.1", "comp_id": 301, "season_style": "split", "name": "Azerbaijan Premier League", "optional": true},
   {"espn": "tur.1", "comp_id": 26,  "season_style": "split", "name": "Turkish Super Lig"},
   {"espn": "eng.1", "comp_id": 9,  "season_style": "split", "name": "Premier League"},
   {"espn": "esp.1", "comp_id": 12, "season_style": "split", "name": "La Liga"},

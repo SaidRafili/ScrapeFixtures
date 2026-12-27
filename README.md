@@ -100,3 +100,11 @@ Result lines show which route worked: `[wikidata image]`, `[commons geosearch]`,
 Only **Wikimedia Commons** files with CC0 / public domain / CC BY / CC BY-SA licences, taken on the match date (+/- 1 day) and naming one of the teams.
 Credit + licence are stored in `match_photos` and **must be shown** on the poster (small print). Never scrape ESPN / Getty / AP / federation photos.
 Most matches have no free photo: keep a fallback poster (stadium photo + your own graphics). Team crests/logos are trademarks: check your rights separately.
+
+## Azerbaijan Premier League (`sync_pfl.py`)
+ESPN does not carry it, so results come from PFL match protocols (PDF), found on https://pfl.az/t%C9%99qvim.
+The "PFL protocols" workflow runs daily: `pfl_discover.py` opens the calendar in a headless browser, finds the protocol PDFs and loads them.
+`protocols/` and `pfl_protocols.txt` are only a manual fallback. If nothing is found, download the `pfl-debug` artifact of that run to see what the page sent.
+Check locally with `python sync_pfl.py --dry-run`. Only finished matches: upcoming games are not in the protocols.
+`aze.1` was removed from `leagues.json` so the ESPN sync can never overwrite league 301.
+
